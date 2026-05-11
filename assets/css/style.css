@@ -640,6 +640,14 @@ img {
     border-radius: calc(var(--radius-lg) - 4px);
 }
 
+.editorial-photo-wedding {
+    object-position: center 22%;
+}
+
+.editorial-photo-campaign {
+    object-position: center 18%;
+}
+
 .editorial-card-media img {
     height: 360px;
 }

@@ -113,7 +113,7 @@ foreach ($categoryVisualStatement->fetchAll() as $row) {
                 </ul>
             </div>
             <div class="split-intro-media">
-                <img src="<?= e(asset_url('images/wedding-rental.svg')) ?>" alt="Univers HPROMODE">
+                <img class="editorial-photo-wedding" src="<?= e(asset_url('images/hero-hpromode.jpeg')) ?>" alt="Univers HPROMODE mariage et atelier">
             </div>
         </div>
     </div>
@@ -218,7 +218,7 @@ foreach ($categoryVisualStatement->fetchAll() as $row) {
         </div>
         <div class="lookbook-grid">
             <article class="lookbook-frame lookbook-frame-large reveal-up">
-                <img src="<?= e(asset_url('images/hero.svg')) ?>" alt="Lookbook HPROMODE">
+                <img class="editorial-photo-campaign" src="<?= e(asset_url('images/hero-hpromode.jpeg')) ?>" alt="Collection du moment HPROMODE">
                 <div class="lookbook-frame-copy">
                     <span class="eyebrow text-gold">Collection du moment</span>
                     <h3>Une silhouette globale plus lisible, plus forte, plus premium</h3>

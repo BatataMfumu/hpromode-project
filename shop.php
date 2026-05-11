@@ -130,7 +130,7 @@ $categoryThemes = array(
         'label' => 'Boutique HPROMODE',
         'title' => 'Un catalogue de mode pense comme un lookbook commercial premium.',
         'copy' => "Grande respiration, filtres propres, categories elegantes et cartes produit plus sobres pour une lecture digne d'une marque internationale.",
-        'image' => asset_url('images/hero.svg'),
+        'image' => asset_url('images/hero-hpromode.jpeg'),
     ),
     'robes' => array(
         'label' => 'Atelier Robes',
@@ -242,7 +242,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="container">
             <div class="rental-atelier reveal-up">
                 <div class="rental-visual">
-                    <img src="<?= e(asset_url('images/wedding-rental.svg')) ?>" alt="Location robe de mariage HPROMODE">
+                    <img class="editorial-photo-wedding" src="<?= e(asset_url('images/hero-hpromode.jpeg')) ?>" alt="Location robe de mariage HPROMODE">
                 </div>
                 <div class="rental-copy">
                     <p class="eyebrow text-gold">Location robe de mariage</p>
