@@ -21,6 +21,23 @@ $sizeOptions = parse_options($product['size_options']);
 $colorOptions = parse_options($product['color_options']);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (isset($_POST['toggle_wishlist'])) {
+        if (!is_logged_in()) {
+            flash('danger', 'Connectez-vous pour ajouter des favoris.');
+            redirect('login.php');
+        }
+
+        if (wishlist_has_product($pdo, $productId)) {
+            remove_from_wishlist($pdo, $productId);
+            flash('success', 'Article retire des favoris.');
+        } else {
+            add_to_wishlist($pdo, $productId);
+            flash('success', 'Article ajoute aux favoris.');
+        }
+
+        redirect('product-details.php?id=' . $productId);
+    }
+
     $quantity = max(1, (int) (isset($_POST['quantity']) ? $_POST['quantity'] : 1));
     $selectedSize = trim(isset($_POST['size']) ? $_POST['size'] : (isset($sizeOptions[0]) ? $sizeOptions[0] : ''));
     $selectedColor = trim(isset($_POST['color']) ? $_POST['color'] : (isset($colorOptions[0]) ? $colorOptions[0] : ''));
@@ -168,6 +185,9 @@ require_once __DIR__ . '/includes/header.php';
                         <div class="col-md-8 d-flex align-items-end gap-2 flex-wrap">
                             <button class="btn btn-dark btn-lg" type="submit">Ajouter au panier</button>
                             <button class="btn btn-outline-dark btn-lg" type="submit" name="buy_now" value="1">Acheter maintenant</button>
+                            <button class="btn btn-outline-dark btn-lg" type="submit" name="toggle_wishlist" value="1">
+                                <?= wishlist_has_product($pdo, $productId) ? 'Retirer des favoris' : 'Ajouter aux favoris' ?>
+                            </button>
                         </div>
                     </div>
                 </form>

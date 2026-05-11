@@ -28,6 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $mainImageFilename = isset($_POST['main_image_filename']) ? $_POST['main_image_filename'] : 'main-image.jpg';
         $galleryImagesPayload = isset($_POST['gallery_images_data']) ? $_POST['gallery_images_data'] : '';
         $removeGalleryIds = isset($_POST['remove_gallery_ids']) ? $_POST['remove_gallery_ids'] : array();
+        $gallerySortOrders = isset($_POST['gallery_sort_orders']) ? $_POST['gallery_sort_orders'] : array();
         $isFeatured = isset($_POST['is_featured']) ? 1 : 0;
         $isNew = isset($_POST['is_new']) ? 1 : 0;
         $isActive = isset($_POST['is_active']) ? 1 : 0;
@@ -56,6 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $categoryId, $name, $slug, $sku, $description, $price, $promoPrice, $stock,
                 $colorOptions, $sizeOptions, $mainImage, $isFeatured, $isNew, $isActive, $productId,
             ));
+            update_product_gallery_sort_orders($pdo, $productId, $gallerySortOrders);
             remove_product_gallery_images($pdo, $productId, $removeGalleryIds);
             sync_product_primary_gallery_image($pdo, $productId, $mainImage, $name);
             append_product_gallery_images($pdo, $productId, $name, $galleryImagesPayload);
@@ -224,6 +226,19 @@ require_once __DIR__ . '/includes_top.php';
                             <div class="admin-gallery-card">
                                 <img src="<?= e(media_url($galleryImage['image_path'], $defaultProductImage)) ?>" alt="<?= e(array_value($galleryImage, 'alt_text', 'Galerie produit')) ?>">
                                 <span><?= $galleryIndex === 0 ? 'Image principale' : 'Deja publie' ?></span>
+                                <?php if (isset($galleryImage['id'])): ?>
+                                    <label class="admin-gallery-order">
+                                        Ordre
+                                        <input
+                                            type="number"
+                                            min="1"
+                                            class="form-control form-control-sm"
+                                            name="gallery_sort_orders[<?= (int) $galleryImage['id'] ?>]"
+                                            value="<?= (int) array_value($galleryImage, 'sort_order', $galleryIndex + 1) ?>"
+                                            <?= $galleryIndex === 0 ? 'readonly' : '' ?>
+                                        >
+                                    </label>
+                                <?php endif; ?>
                                 <?php if ($galleryIndex > 0 && isset($galleryImage['id'])): ?>
                                     <label class="admin-gallery-remove">
                                         <input type="checkbox" name="remove_gallery_ids[]" value="<?= (int) $galleryImage['id'] ?>">

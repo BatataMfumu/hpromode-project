@@ -271,6 +271,107 @@ function cart_items_count()
     return $count;
 }
 
+function ensure_wishlist_table($pdo)
+{
+    static $checked = false;
+
+    if ($checked) {
+        return;
+    }
+
+    $checked = true;
+    $exists = $pdo->query("SHOW TABLES LIKE 'wishlist'");
+
+    if ($exists && $exists->fetch(PDO::FETCH_ASSOC)) {
+        return;
+    }
+
+    $pdo->exec(
+        "CREATE TABLE wishlist (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            user_id INT NOT NULL,
+            product_id INT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE KEY uq_wishlist_item (user_id, product_id),
+            CONSTRAINT fk_wishlist_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+            CONSTRAINT fk_wishlist_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+        )"
+    );
+}
+
+function wishlist_items_count($pdo)
+{
+    ensure_wishlist_table($pdo);
+
+    if (!is_logged_in()) {
+        return 0;
+    }
+
+    $statement = $pdo->prepare('SELECT COUNT(*) FROM wishlist WHERE user_id = ?');
+    $statement->execute(array((int) current_user()['id']));
+
+    return (int) $statement->fetchColumn();
+}
+
+function wishlist_has_product($pdo, $productId, $userId = null)
+{
+    ensure_wishlist_table($pdo);
+
+    if ($userId === null) {
+        if (!is_logged_in()) {
+            return false;
+        }
+
+        $userId = (int) current_user()['id'];
+    }
+
+    $statement = $pdo->prepare('SELECT 1 FROM wishlist WHERE user_id = ? AND product_id = ? LIMIT 1');
+    $statement->execute(array((int) $userId, (int) $productId));
+
+    return (bool) $statement->fetchColumn();
+}
+
+function add_to_wishlist($pdo, $productId, $userId = null)
+{
+    ensure_wishlist_table($pdo);
+
+    if ($userId === null) {
+        $userId = (int) current_user()['id'];
+    }
+
+    $statement = $pdo->prepare('INSERT IGNORE INTO wishlist (user_id, product_id) VALUES (?, ?)');
+    $statement->execute(array((int) $userId, (int) $productId));
+}
+
+function remove_from_wishlist($pdo, $productId, $userId = null)
+{
+    ensure_wishlist_table($pdo);
+
+    if ($userId === null) {
+        $userId = (int) current_user()['id'];
+    }
+
+    $statement = $pdo->prepare('DELETE FROM wishlist WHERE user_id = ? AND product_id = ?');
+    $statement->execute(array((int) $userId, (int) $productId));
+}
+
+function fetch_wishlist_products($pdo, $userId)
+{
+    ensure_wishlist_table($pdo);
+
+    $statement = $pdo->prepare(
+        "SELECT p.*, c.name AS category_name
+         FROM wishlist w
+         JOIN products p ON p.id = w.product_id
+         JOIN categories c ON c.id = p.category_id
+         WHERE w.user_id = ? AND p.is_active = 1
+         ORDER BY w.created_at DESC"
+    );
+    $statement->execute(array((int) $userId));
+
+    return $statement->fetchAll();
+}
+
 function persist_cart($pdo)
 {
     if (!is_logged_in()) {
@@ -638,6 +739,23 @@ function remove_product_gallery_images($pdo, $productId, $galleryIds)
     $params = array_merge(array((int) $productId), $galleryIds);
     $statement = $pdo->prepare("DELETE FROM product_images WHERE product_id = ? AND id IN ({$placeholders}) AND sort_order > 1");
     $statement->execute($params);
+}
+
+function update_product_gallery_sort_orders($pdo, $productId, $sortOrders)
+{
+    if (!is_array($sortOrders) || empty($sortOrders)) {
+        return;
+    }
+
+    $update = $pdo->prepare('UPDATE product_images SET sort_order = ? WHERE id = ? AND product_id = ?');
+
+    foreach ($sortOrders as $imageId => $sortOrder) {
+        $update->execute(array(
+            max(1, (int) $sortOrder),
+            (int) $imageId,
+            (int) $productId,
+        ));
+    }
 }
 
 function stock_state($stock)

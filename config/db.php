@@ -75,3 +75,5 @@ if (!defined('HPROMODE_SKIP_SCHEMA_CHECK') && !hpromode_schema_is_ready($pdo)) {
         '<br><br>Ouvrez <a href="' . htmlspecialchars(base_url('install.php'), ENT_QUOTES, 'UTF-8') . '">install.php</a> pour reinitialiser la base locale avec le schema fourni.'
     );
 }
+
+ensure_wishlist_table($pdo);

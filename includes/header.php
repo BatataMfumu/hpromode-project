@@ -55,6 +55,15 @@ $styleVersion = file_exists(ROOT_PATH . '/assets/css/style.css') ? filemtime(ROO
                     <span class="d-none d-md-inline">Panier</span>
                     <span class="utility-badge"><?= cart_items_count() ?></span>
                 </a>
+                <a class="header-utility" href="<?= e(base_url('wishlist.php')) ?>" aria-label="Favoris">
+                    <span class="header-utility-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 20.4l-1.1-1C5.1 14.2 2 11.3 2 7.7 2 4.9 4.2 3 6.9 3c1.7 0 3.4.8 4.5 2.1C12.7 3.8 14.4 3 16.1 3 18.8 3 21 4.9 21 7.7c0 3.6-3.1 6.5-8.9 11.7L12 20.4z"></path>
+                        </svg>
+                    </span>
+                    <span class="d-none d-md-inline">Favoris</span>
+                    <span class="utility-badge"><?= wishlist_items_count($pdo) ?></span>
+                </a>
                 <?php if (is_logged_in()): ?>
                     <a class="header-utility" href="<?= e(base_url('profile.php')) ?>" aria-label="Compte">
                         <span class="header-utility-icon">

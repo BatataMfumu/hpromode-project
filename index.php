@@ -202,6 +202,12 @@ foreach ($categoryVisualStatement->fetchAll() as $row) {
                             </div>
                         </div>
                     </a>
+                    <form method="post" action="<?= e(base_url('shop.php')) ?>" class="product-card-action">
+                        <input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
+                        <button class="btn btn-outline-dark btn-sm" name="toggle_wishlist" value="1" type="submit">
+                            <?= wishlist_has_product($pdo, (int) $product['id']) ? 'Retirer favoris' : 'Ajouter favoris' ?>
+                        </button>
+                    </form>
                 </article>
             <?php endforeach; ?>
         </div>

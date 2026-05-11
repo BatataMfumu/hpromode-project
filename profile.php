@@ -80,6 +80,7 @@ $ordersStatement = $pdo->prepare(
 );
 $ordersStatement->execute([(int) $user['id']]);
 $orders = $ordersStatement->fetchAll();
+$wishlistProducts = fetch_wishlist_products($pdo, (int) $user['id']);
 
 $pageTitle = 'Mon compte';
 require_once __DIR__ . '/includes/header.php';
@@ -111,6 +112,12 @@ require_once __DIR__ . '/includes/header.php';
                 <div class="summary-card h-100">
                     <span class="eyebrow">Statut</span>
                     <strong class="display-6">Client premium</strong>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="summary-card h-100">
+                    <span class="eyebrow">Favoris</span>
+                    <strong class="display-6"><?= count($wishlistProducts) ?></strong>
                 </div>
             </div>
         </div>
@@ -176,6 +183,38 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
             </div>
             <div class="col-lg-7">
+                <div class="glass-panel mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <p class="eyebrow mb-1">Wishlist</p>
+                            <h2 class="h4 mb-0">Mes favoris</h2>
+                        </div>
+                        <a class="btn btn-outline-dark btn-sm" href="<?= e(base_url('wishlist.php')) ?>">Ouvrir ma wishlist</a>
+                    </div>
+                    <?php if ($wishlistProducts === []): ?>
+                        <p class="small-muted mb-0">Aucun article favori pour le moment.</p>
+                    <?php else: ?>
+                        <div class="product-grid product-grid-compact">
+                            <?php foreach (array_slice($wishlistProducts, 0, 4) as $product): ?>
+                                <article class="product-card">
+                                    <a class="product-card-link" href="<?= e(base_url('product-details.php?id=' . (int) $product['id'])) ?>">
+                                        <div class="product-card-media">
+                                            <img src="<?= e(media_url($product['main_image'])) ?>" alt="<?= e($product['name']) ?>">
+                                        </div>
+                                        <div class="product-card-body">
+                                            <h3><?= e($product['name']) ?></h3>
+                                            <div class="product-card-footer">
+                                                <strong><?= format_price((float) ($product['promo_price'] ?: $product['price'])) ?></strong>
+                                                <span class="product-card-cta">Voir</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </article>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
+
                 <div class="glass-panel">
                     <div class="d-flex justify-content-between align-items-center mb-4">
                         <div>

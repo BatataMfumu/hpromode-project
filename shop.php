@@ -25,6 +25,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['quick_add'])) {
     redirect('cart.php');
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['toggle_wishlist'])) {
+    $productId = (int) (isset($_POST['product_id']) ? $_POST['product_id'] : 0);
+
+    if (!is_logged_in()) {
+        flash('danger', 'Connectez-vous pour ajouter des favoris.');
+        redirect('login.php');
+    }
+
+    if (wishlist_has_product($pdo, $productId)) {
+        remove_from_wishlist($pdo, $productId);
+        flash('success', 'Article retire des favoris.');
+    } else {
+        add_to_wishlist($pdo, $productId);
+        flash('success', 'Article ajoute aux favoris.');
+    }
+
+    redirect('shop.php' . (!empty($_SERVER['QUERY_STRING']) ? '?' . $_SERVER['QUERY_STRING'] : ''));
+}
+
 $page = max(1, (int) (isset($_GET['page']) ? $_GET['page'] : 1));
 $perPage = 6;
 $offset = ($page - 1) * $perPage;
@@ -403,7 +422,12 @@ require_once __DIR__ . '/includes/header.php';
                                 </a>
                                 <form method="post" class="product-card-action">
                                     <input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
-                                    <button class="btn btn-outline-dark btn-sm" name="quick_add" value="1" type="submit">Ajouter au panier</button>
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        <button class="btn btn-outline-dark btn-sm" name="quick_add" value="1" type="submit">Ajouter au panier</button>
+                                        <button class="btn btn-outline-dark btn-sm" name="toggle_wishlist" value="1" type="submit">
+                                            <?= wishlist_has_product($pdo, (int) $product['id']) ? 'Retirer favoris' : 'Ajouter favoris' ?>
+                                        </button>
+                                    </div>
                                 </form>
                             </article>
                         <?php endforeach; ?>

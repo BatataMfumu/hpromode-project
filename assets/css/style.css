@@ -1373,6 +1373,13 @@ img {
     color: var(--ink);
 }
 
+.admin-gallery-order {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.78rem;
+    color: var(--ink);
+}
+
 .admin-gallery-card.is-new span {
     color: var(--bordeaux);
     font-weight: 700;
